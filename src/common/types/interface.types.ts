@@ -54,3 +54,14 @@ export interface IPost {
     createdAt?: Date;
     updatedAt?: Date;
 }
+
+export interface IComment {
+    _id?: mongoose.Types.ObjectId;
+    author: mongoose.Types.ObjectId;
+    post: mongoose.Types.ObjectId;
+    content: string;
+    likes?: mongoose.Types.ObjectId[];
+    isDeleted?: boolean;
+    createdAt?: Date;
+    updatedAt?: Date;
+}

@@ -61,16 +61,29 @@ postSchema.virtual("likesCount").get(function () {
   return this.likes?.length ?? 0;
 });
 
-// Hook: auto-delete S3 media files when a post is deleted
+// Hook: auto-delete S3 media files and comments when a post is deleted
 postSchema.post("findOneAndDelete", async function (deletedPost: IPost | null) {
-  if (!deletedPost || !deletedPost.media || deletedPost.media.length === 0) return;
+  if (!deletedPost) return;
+
+  // 1. Delete associated comments
   try {
-    await Promise.all(
-      deletedPost.media.map((item) => fileService.deleteFile(item.key)),
-    );
-    console.log(`[Post Hook] Deleted ${deletedPost.media.length} S3 file(s) for post`);
+    const Comment = mongoose.model("Comment");
+    const result = await Comment.deleteMany({ post: deletedPost._id });
+    console.log(`[Post Hook] Deleted ${result.deletedCount} comment(s) for post`);
   } catch (err) {
-    console.error("[Post Hook] Failed to delete S3 files:", err);
+    console.error("[Post Hook] Failed to delete comments:", err);
+  }
+
+  // 2. Delete S3 media files
+  if (deletedPost.media && deletedPost.media.length > 0) {
+    try {
+      await Promise.all(
+        deletedPost.media.map((item) => fileService.deleteFile(item.key)),
+      );
+      console.log(`[Post Hook] Deleted ${deletedPost.media.length} S3 file(s) for post`);
+    } catch (err) {
+      console.error("[Post Hook] Failed to delete S3 files:", err);
+    }
   }
 });
 
