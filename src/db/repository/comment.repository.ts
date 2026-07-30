@@ -11,6 +11,7 @@ class CommentRepository extends BaseRepository<IComment> {
         return this.model
             .find(filters)
             .populate("author", "name username profilephoto")
+            .populate("likes", "name username profilephoto")
             .sort({ createdAt: -1 }) // Newest first
             .skip(skip)
             .limit(limit);

@@ -3,9 +3,10 @@ import {
   BadRequestException,
   IComment,
   NotFoundException,
+  UnauthorizedException,
 } from "../../common";
 import { CommentRepository, PostRepository } from "../../db";
-import { ICreateComment } from "../../validators";
+import { ICreateComment, IUpdateComment } from "../../validators";
 
 class CommentService {
   constructor(
@@ -67,6 +68,74 @@ class CommentService {
         limit,
         totalPages: Math.ceil(total / limit),
       },
+    };
+  }
+
+  async editComment(
+    commentId: string,
+    userId: mongoose.Types.ObjectId,
+    body: IUpdateComment,
+  ) {
+    const comment = await this.commentRepo.findDocumentById(
+      new mongoose.Types.ObjectId(commentId),
+    );
+
+    if (!comment) throw new NotFoundException("Comment not found");
+
+    if (comment.author.toString() !== userId.toString()) {
+      throw new UnauthorizedException("You are not allowed to edit this comment");
+    }
+
+    const updated = await this.commentRepo.findByIdAndUpdateDocument(
+      new mongoose.Types.ObjectId(commentId),
+      { $set: body },
+      { returnDocument: "after" },
+    );
+
+    return updated;
+  }
+
+  async deleteComment(commentId: string, userId: mongoose.Types.ObjectId) {
+    const comment = await this.commentRepo.findDocumentById(
+      new mongoose.Types.ObjectId(commentId),
+    );
+
+    if (!comment) throw new NotFoundException("Comment not found");
+
+    if (comment.author.toString() !== userId.toString()) {
+      throw new UnauthorizedException("You are not allowed to delete this comment");
+    }
+
+    await this.commentRepo.findByIdAndDeleteDocument(
+      new mongoose.Types.ObjectId(commentId),
+    );
+
+    return { deleted: true };
+  }
+
+  async toggleLike(commentId: string, userId: mongoose.Types.ObjectId) {
+    const comment = await this.commentRepo.findDocumentById(
+      new mongoose.Types.ObjectId(commentId),
+    );
+
+    if (!comment) throw new NotFoundException("Comment not found");
+
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const alreadyLiked = comment.likes?.some(
+      (id) => id.toString() === userObjectId.toString(),
+    );
+
+    const updated = await this.commentRepo.findByIdAndUpdateDocument(
+      new mongoose.Types.ObjectId(commentId),
+      alreadyLiked
+        ? { $pull: { likes: userObjectId } }
+        : { $addToSet: { likes: userObjectId } },
+      { returnDocument: "after" },
+    );
+
+    return {
+      liked: !alreadyLiked,
+      likesCount: updated?.likes?.length ?? 0,
     };
   }
 }
