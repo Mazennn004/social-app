@@ -87,6 +87,9 @@ const userSchema = new Schema<IUser>({
     website:{
         type:String,
     },
+    deviceToken:{
+        type:String,
+    }
    
     
 },{

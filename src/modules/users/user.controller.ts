@@ -27,5 +27,13 @@ userRouter.get("/renew-expired-url",authenticate,resposneFormatter(async(req:IAu
 userRouter.put("/cover-picture",authenticate,multerrLocal().single("cover"),resposneFormatter(async(req:IAuth, res:Response, next:NextFunction) => {
   const data=await UserService.uploadCoverPicture(req.user!._id!.toString(),req.file!)
   return {message:"cover picture uploaded successfully",data}   
-}))
+}));
+userRouter.post("/save-token",authenticate,resposneFormatter(async(req:IAuth, res:Response, next:NextFunction) => {
+  const data=await UserService.saveDeviceToken(req.body.token,req.user!._id!.toString())
+  return {message:"device token saved successfully",data}   
+}));
+userRouter.post("/test-notification",authenticate,resposneFormatter(async(req:IAuth, res:Response, next:NextFunction) => {
+  const data=await UserService.testNotification(req.user!._id!.toString())
+  return {message:"notification sent successfully",data}   
+}));
 

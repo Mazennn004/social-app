@@ -23,6 +23,7 @@ export interface IUser{
     bio?:string,
     location?:string,
     website?:string,
+    deviceToken?:string
 }
 
 export interface IUserPayload extends JwtPayload{

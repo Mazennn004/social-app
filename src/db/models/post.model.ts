@@ -56,31 +56,31 @@ const postSchema = new Schema<IPost>(
   },
 );
 
-
 postSchema.virtual("likesCount").get(function () {
   return this.likes?.length ?? 0;
 });
 
-
 postSchema.post("findOneAndDelete", async function (deletedPost: IPost | null) {
   if (!deletedPost) return;
 
- 
   try {
     const Comment = mongoose.model("Comment");
     const result = await Comment.deleteMany({ post: deletedPost._id });
-    console.log(`[Post Hook] Deleted ${result.deletedCount} comment(s) for post`);
+    console.log(
+      `[Post Hook] Deleted ${result.deletedCount} comment(s) for post`,
+    );
   } catch (err) {
     console.error("[Post Hook] Failed to delete comments:", err);
   }
-
 
   if (deletedPost.media && deletedPost.media.length > 0) {
     try {
       await Promise.all(
         deletedPost.media.map((item) => fileService.deleteFile(item.key)),
       );
-      console.log(`[Post Hook] Deleted ${deletedPost.media.length} S3 file(s) for post`);
+      console.log(
+        `[Post Hook] Deleted ${deletedPost.media.length} S3 file(s) for post`,
+      );
     } catch (err) {
       console.error("[Post Hook] Failed to delete S3 files:", err);
     }

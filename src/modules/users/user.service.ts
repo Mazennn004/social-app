@@ -1,11 +1,13 @@
 import mongoose from "mongoose";
 import { BadRequestException, FileService } from "../../common";
 import { UserRepository } from "../../db";
+import { NotificationService } from "../../common/Services/notification.service";
 
 class UserService {
   constructor(
     private fileService: FileService = new FileService(),
     private userRepo: UserRepository = new UserRepository(),
+    private notificationService: NotificationService = new NotificationService(),
   ) {}
 
   async uploadProfilePic(file: Express.Multer.File, userId: string) {
@@ -64,6 +66,25 @@ class UserService {
       { returnDocument: "after", fields: { coverphoto: 1, _id: 0 } },
     );
     return {photo:updated?.coverphoto,key:key}
+  }
+
+  async saveDeviceToken(token:string,userId:string){
+    if(!userId || !token)
+      throw new BadRequestException("userId or token not found");
+    const updated = await this.userRepo.findByIdAndUpdateDocument(
+      new mongoose.Types.ObjectId(userId),
+      {
+        deviceToken: token,
+      },
+      { returnDocument: "after", fields: { deviceToken: 1, _id: 0 } },
+    );
+    return updated
+  }
+  async testNotification(userId:string){
+    const user=await this.userRepo.findDocumentById(new mongoose.Types.ObjectId(userId),{deviceToken:1,_id:0})
+
+    const result=await this.notificationService.sendNotificationToDevice(user?.deviceToken!,"test notification","test")
+    return result
   }
 }
 

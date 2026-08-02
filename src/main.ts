@@ -1,3 +1,4 @@
+
 import express, {
   type Application,
   type Request,
@@ -10,12 +11,13 @@ import * as routers from "./modules";
 import { connectToDB } from "./db";
 import "./db/index"
 import { checkEmailService } from "./common/Clients";
-
+import cor from "cors";
 const app: Application = express();
 const port = envConfig.app.port;
 
 
 //global middlewares
+app.use(cor());
 app.use(express.json());
 //server init
 app.get(
@@ -58,3 +60,7 @@ app.listen(port, (err) => {
   }
   console.log(`server is running on port ${port}`);
 });
+function cors(): any {
+  throw new Error("Function not implemented.");
+}
+
