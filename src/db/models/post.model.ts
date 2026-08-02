@@ -56,16 +56,16 @@ const postSchema = new Schema<IPost>(
   },
 );
 
-// Virtual: total likes count
+
 postSchema.virtual("likesCount").get(function () {
   return this.likes?.length ?? 0;
 });
 
-// Hook: auto-delete S3 media files and comments when a post is deleted
+
 postSchema.post("findOneAndDelete", async function (deletedPost: IPost | null) {
   if (!deletedPost) return;
 
-  // 1. Delete associated comments
+ 
   try {
     const Comment = mongoose.model("Comment");
     const result = await Comment.deleteMany({ post: deletedPost._id });
@@ -74,7 +74,7 @@ postSchema.post("findOneAndDelete", async function (deletedPost: IPost | null) {
     console.error("[Post Hook] Failed to delete comments:", err);
   }
 
-  // 2. Delete S3 media files
+
   if (deletedPost.media && deletedPost.media.length > 0) {
     try {
       await Promise.all(

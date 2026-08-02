@@ -47,7 +47,7 @@ postController.patch(
   }),
 );
 
-// DELETE /api/posts/:id — Delete post + S3 media (author only)
+
 postController.delete(
   "/:id",
   authenticate,
@@ -57,8 +57,6 @@ postController.delete(
     return { data, message: "Post deleted successfully" };
   }),
 );
-
-// PUT /api/posts/:id/like — Toggle like / unlike
 postController.put(
   "/:id/like",
   authenticate,

@@ -6,7 +6,7 @@ import commentService from "./comment.service";
 
 export const commentController = Router();
 
-// POST /api/comments/:postId — Add a comment to a post
+
 commentController.post(
   "/:postId",
   authenticate,
@@ -17,7 +17,7 @@ commentController.post(
   }),
 );
 
-// GET /api/comments/:postId — Get comments for a post
+
 commentController.get(
   "/:postId",
   authenticate,
@@ -30,7 +30,7 @@ commentController.get(
   }),
 );
 
-// PUT /api/comments/update/:commentId — Edit a comment
+
 commentController.patch(
   "/update/:commentId",
   authenticate,
@@ -41,7 +41,7 @@ commentController.patch(
   }),
 );
 
-// DELETE /api/comments/:commentId — Delete a comment
+
 commentController.delete(
   "/:commentId",
   authenticate,
@@ -52,7 +52,7 @@ commentController.delete(
   }),
 );
 
-// PATCH /api/comments/:commentId/like — Toggle like / unlike
+
 commentController.patch(
   "/:commentId/like",
   authenticate,
